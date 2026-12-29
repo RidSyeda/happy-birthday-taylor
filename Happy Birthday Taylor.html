@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- Based on Birthday-Wish-using-Python, Copyright (c) 2021 Lakshmi Deepak, MIT License:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Happy Birthday Taylor</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0f1a;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;height:100dvh;cursor:pointer;touch-action:manipulation}
+</style></head><body>
+<canvas id="c" role="img" aria-label="Animated birthday card: Happy Birthday Taylor, with balloons and a cake"></canvas>
+<script>
+const NAME='TAYLOR', MESSAGE='Wishing you a brilliant year ahead!';
+const CAKE=["                          (             )                           ", "                  )      (*)           (*)      (                   ", "                 (*)      |             |      (*)                  ", "                  |      |~|           |~|      |                   ", "                 |~|     | |           | |     |~|                  ", "                 | |     | |           | |     | |                  ", "                ,| |a@@@@| |@@@@@@@@@@@| |@@@@a| |.                 ", "           .,a@@@| |@@@@@| |@@@@@@@@@@@| |@@@@@| |@@@@a,.           ", "         ,a@@@@@@| |@@@@@@@@@@@@.@@@@@@@@@@@@@@| |@@@@@@@a,         ", "        a@@@@@@@@@@@@@@@@@@@@@' . `@@@@@@@@@@@@@@@@@@@@@@@@a        ", "        ;`@@@@@@@@@@@@@@@@@@'   .   `@@@@@@@@@@@@@@@@@@@@@';        ", "        ;@@@`@@@@@@@@@@@@@'     .     `@@@@@@@@@@@@@@@@'@@@;        ", "        ;@@@;,.aaaaaaaaaa       .       aaaaa,,aaaaaaa,;@@@;        ", "        ;;@;;;;@@@@@@@@;@      @.@      ;@@@;;;@@@@@@;;;;@@;        ", "        ;;;;;;;@@@@;@@;;@    @@ . @@    ;;@;;;;@@;@@@;;;;;;;        ", "        ;;;;;;;;@@;;;;;;;  @@   .   @@  ;;;;;;;;;;;@@;;;;@;;        ", "        ;;;;;;;;;;;;;;;;;@@     .     @@;;;;;;;;;;;;;;;;@@@;        ", "    ,%%%;;;;;;;;@;;;;;;;;       .       ;;;;;;;;;;;;;;;;@@;;%%%,    ", " .%%%%%%;;;;;;;@@;;;;;;;;     ,%%%,     ;;;;;;;;;;;;;;;;;;;;%%%%%%, ", ".%%%%%%%;;;;;;;@@;;;;;;;;   ,%%%%%%%,   ;;;;;;;;;;;;;;;;;;;;%%%%%%%,", "%%%%%%%%`;;;;;;;;;;;;;;;;  %%%%%%%%%%%  ;;;;;;;;;;;;;;;;;;;'%%%%%%%%", "%%%%%%%%%%%%`;;;;;;;;;;;;,%%%%%%%%%%%%%,;;;;;;;;;;;;;;;'%%%%%%%%%%%%", "`%%%%%%%%%%%%%%%%%,,,,,,,%%%%%%%%%%%%%%%,,,,,,,%%%%%%%%%%%%%%%%%%%%'", "  `%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%'  ", "      `%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%'      ", "             \"\"\"\"\"\"\"\"\"\"\"\"\"\"`,,,,,,,,,'\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"             ", "                             `%%%%%'                                ", "                               %%%                                  ", "                              %%%%%                                 ", "                           .,%%%%%%%,.                              ", "                      ,%%%%%%%%%%%%%%%%%%%,                         "], BALLOON=["  _..._  ,s$$$s.   ", ".$$$$$$$s$$ss$$$$, ", "$$$sss$$$$s$$$$$$$ ", "$$ss$$$$$$$$$$$$$$ ", "'$$$s$$$$$$$$$$$$' ", " '$$$$$$$$$$$$$$'  ", "   S$$$$$$$$$$$'   ", "    '$$$$$$$$$'    ", "      '$$$$$'      ", "       '$$$'       ", "         ;         ", "        ;          ", "        ;          ", "        ',         "];
+const L={
+H:[" _     _ ","| |   | |","| |___| |","|  ___  |","| |   | |","| |   | |","|_|   |_|"],
+A:["  ____  "," /    \\ ","|  A   |","|      |","|  ~~  |","|  ||  |","|__||__|"],
+P:[" ______  ","|      \\ ","|   P   )","|  .___/ ","|  |     ","|  |     ","|__|     "],
+Y:[" _     _ ","| \\   / |"," \\ \\_/ / ","  \\   /  ","   | |   ","   | |   ","   |_|   "],
+B:[" ______  ","|      \\ ","|   B   )","|      < ","|       |","|   B   |","|_______|"],
+I:[" ____ ","[    ]"," |  | "," |  | "," |  | "," |  | ","[____]"],
+R:[" _____  ","|     \\ ","|  R   )","|     / ","|  ~  \\ ","|  |\\  \\","|__| \\__\\"],
+T:[" ______ ","|__  __|","  |  |  ","  |  |  ","  |  |  ","  |  |  ","  |__|  "],
+D:[" _____   ","|     \\  ","|      \\ ","|   D   |","|       |","|      / ","|_____/  "],
+L:[" __      ","|  |     ","|  |     ","|  |     ","|  |     ","|  |____ ","|_______]"],
+O:["  _____  "," /     \\ ","|   _   |","|  | |  |","|  |_|  |","|       |"," \\_____/ "]};
+const COL={red:'#ff5c6c',green:'#5fe08a',yellow:'#ffd34d',blue:'#6aa5ff',magenta:'#ff7ad9',cyan:'#5fe3ec',white:'#f4f1ff',grey:'#8f93ad'};
+const PAL=['red','yellow','green','cyan','blue','magenta'].map(k=>COL[k]);
+const COLS=76, ROWS=75;
+const cells=[]; // {x,y,ch,col,kind}
+function word(w,row,kind,colf){
+  const g=[...w].map(c=>L[c]), wid=g.map(a=>Math.max(...a.map(s=>s.length)));
+  let x=Math.floor((COLS-wid.reduce((a,b)=>a+b,0)-(w.length-1))/2);
+  const pos=wid.map(v=>{const p=x;x+=v+1;return p});
+  for(let r=0;r<7;r++)g.forEach((a,i)=>[...a[r]].forEach((ch,k)=>ch!==' '&&cells.push({x:pos[i]+k,y:row+r,ch,col:colf(i),kind,i})));
+}
+const BC=[COL.red,COL.yellow,COL.blue], BX=[4,29,53], BY=[2,1,2];
+for(let r=0;r<BALLOON.length;r++)BALLOON[r]&&BX.forEach((bx,b)=>[...BALLOON[r]].forEach((ch,k)=>ch!==' '&&cells.push({x:bx+k,y:BY[b]+r,ch,col:BC[b],kind:'b',i:b})));
+word('HAPPY',16,'s',()=>COL.white);
+word('BIRTHDAY',24,'s',()=>COL.white);
+word(NAME,32,'n',i=>PAL[i%PAL.length]);
+const CY=41,CX=4;
+CAKE.forEach((s,r)=>[...s].forEach((ch,k)=>{
+  if(ch===' ')return;
+  const flame=r<4&&/[()*]/.test(ch), n=CAKE.length;
+  let col=COL.magenta;
+  if(flame)col=COL.yellow;
+  else if(r<9&&/[|~]/.test(ch))col=PAL[k<21?1:k<30?2:k<44?4:5];
+  else if(r>=n-6)col=COL.red;
+  else if(ch==='@'||ch==='a')col=COL.white;
+  else if(ch==='%'||ch==='"')col=COL.cyan;
+  cells.push({x:CX+k,y:CY+r,ch,col,kind:flame?'f':'s',i:k});
+}));
+const TYPE=11, N=cells.length; cells.forEach((c,i)=>c.t=i/N*TYPE);
+const LAST=CY+CAKE.length;
+// deterministic pseudo-random so every replay (and the video) matches
+const rnd=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)};
+const cv=document.getElementById('c'),g=cv.getContext('2d'),st=document.createElement('canvas'),sg=st.getContext('2d');
+let W,H,cw,lh,ox,oy,done=0,dpr;
+const font=()=>`600 ${lh}px Menlo,Consolas,"DejaVu Sans Mono","Roboto Mono",monospace`;
+function size(){
+  dpr=Math.min(window.devicePixelRatio||1,3);
+  W=cv.width=st.width=Math.round(cv.clientWidth*dpr);H=cv.height=st.height=Math.round(cv.clientHeight*dpr);
+  cw=Math.min(W/COLS,H/ROWS/1.75);lh=cw*1.75;
+  ox=(W-cw*COLS)/2;oy=(H-lh*ROWS)/2;done=0;
+}
+const put=(k,c,dx=0,dy=0,col=c.col)=>{k.fillStyle=col;k.fillText(c.ch,ox+(c.x+.5)*cw+dx,oy+(c.y+.5)*lh+dy)};
+const prep=k=>{k.font=font();k.textAlign='center';k.textBaseline='middle'};
+const text=(s,row,col,scale=2)=>{
+  g.fillStyle=col;g.font=font().replace(lh+'px',lh*scale+'px');
+  const m=g.measureText(s).width,max=W*.92;if(m>max)g.font=font().replace(lh+'px',lh*scale*max/m+'px');
+  g.fillText(s,W/2,oy+row*lh)};
+function render(t,blown,canTap){ // t secs since start, blown = time candles went out (or null)
+  g.fillStyle='#0d0f1a';g.fillRect(0,0,W,H);prep(g);prep(sg);
+  if(t<0){
+    text('You have a message',ROWS*.42,COL.white,3);
+    text('> tap to open, sound on',ROWS*.5,COL.green,2);return}
+  // twinkling hearts and stars
+  for(let i=0;i<34;i++){const s=rnd(i+50);
+    const y=((rnd(i)*1.2-t*(.012+s*.02))%1.1+1.1)%1.1;
+    g.globalAlpha=(.2+.35*Math.abs(Math.sin(t*1.4+i)))*Math.min(1,t/2);
+    g.fillStyle=PAL[i%6];g.font=`${lh*(1+s)}px sans-serif`;
+    g.fillText(i%2?'\u2665':'\u2605',rnd(i+200)*W,y*H)}
+  g.globalAlpha=1;prep(g);
+  if(sg&&done===0)sg.clearRect(0,0,W,H);
+  while(done<N&&cells[done].t<=t){const c=cells[done++];if(c.kind==='s')put(sg,c)}
+  g.drawImage(st,0,0);
+  for(let i=0;i<done;i++){const c=cells[i];
+    if(c.kind==='b')put(g,c,Math.sin(t*1.3+c.i*2)*cw*.8*(1-(c.y-1)/40),Math.sin(t*1.7+c.i*1.7)*lh*.45);
+    else if(c.kind==='n')put(g,c,0,t>TYPE?-Math.max(0,Math.sin(t*4-c.i*.7))*lh*.6:0,PAL[(c.i+Math.floor(t*2))%6]);
+    else if(c.kind==='f'){
+      if(blown===null||t<blown)put(g,c,Math.sin(t*9+c.i)*cw*.18,Math.sin(t*13+c.i)*lh*.08,Math.sin(t*11+c.i*3)>0?COL.yellow:'#ff9d3d');
+      else{const a=t-blown;if(a<2.2&&c.ch==='*'){g.globalAlpha=1-a/2.2;put(g,{x:c.x,y:c.y,ch:'~'},Math.sin(a*4+c.i)*cw,-a*lh*1.6,COL.grey);g.globalAlpha=1}}}
+  }
+  if(t>TYPE+.5&&blown===null&&canTap&&Math.sin(t*4)>-.5)text('Make a wish, then tap to blow out the candles',LAST+1.6,COL.green,1.7);
+  if(blown!==null&&t>=blown){
+    const a=t-blown;
+    for(let i=0;i<150;i++){
+      const side=i%2,vx=(side?-1:1)*(.12+rnd(i+300)*.6),vy=-(.7+rnd(i+500)*.75);
+      const x=(side?1:0)*W+vx*W*(1-Math.exp(-a*1.1)),y=H*.85+(vy*a+.42*a*a)*H*.8;
+      if(y>H+20)continue;
+      g.save();g.translate(x,y);g.rotate(a*(2+rnd(i)*5));g.fillStyle=PAL[i%6];
+      const s=lh*(.5+rnd(i+900)*.5);g.fillRect(-s/2,-s/4,s,s/2*Math.cos(a*6+i)+1);g.restore()}
+    g.globalAlpha=Math.min(1,a);text(MESSAGE,LAST+1.6,COL.yellow,2.2);g.globalAlpha=1;
+  }
+}
+// "Happy Birthday to You" (public-domain melody): [midi, beats]
+const TUNE=[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,1],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]];
+const BEAT=.5;let ac;
+function play(){
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+    let t=ac.currentTime+.1;
+    for(let rep=0;rep<2;rep++)for(const[m,b]of TUNE){
+      [[1,.16],[2,.05],[3,.02]].forEach(([h,v])=>{const o=ac.createOscillator(),a=ac.createGain(),d=b*BEAT;
+        o.frequency.value=440*2**((m-69)/12)*h;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(v,t+.015);
+        a.gain.exponentialRampToValueAtTime(.0008,t+d+.25);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d+.3)});
+      t+=b*BEAT}
+  }catch(e){}
+}
+let t0=null,blown=null;const now=()=>t0===null?-1:(performance.now()-t0)/1000;
+function tap(){
+  if(t0===null){t0=performance.now();play()}
+  else if(blown===null&&now()>TYPE)blown=now();
+}
+addEventListener('resize',size);size();
+if(!location.hash.includes('capture')){
+  addEventListener('click',tap);
+  addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tap()}});
+  (function loop(){render(now(),blown,true);requestAnimationFrame(loop)})();
+}
+</script></body></html>
